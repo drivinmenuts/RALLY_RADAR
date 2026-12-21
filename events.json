@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-20T12:58:54.310Z",
+  "generated": "2026-12-21T16:29:07.367Z",
   "home": {
     "lat": 52.5489,
     "lon": 0.0875,
@@ -12,6 +12,20 @@
     "eastofengland"
   ],
   "total_raw": 27,
-  "total_in_range": 0,
-  "events": []
+  "total_in_range": 1,
+  "events": [
+    {
+      "source": "eastofengland",
+      "title": "Spring Dig Weekender 21st - 22nd March",
+      "date": "2027-03-21",
+      "location": "Norfolk",
+      "postcode": null,
+      "url": "http://www.ticketsource.co.uk/east-of-england-rallies",
+      "organiser": "East of England Rallies",
+      "lat": 52.666667,
+      "lon": 1,
+      "geocode_source": "nominatim",
+      "distance": 39
+    }
+  ]
 }
