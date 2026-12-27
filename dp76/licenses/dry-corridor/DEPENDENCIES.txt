@@ -1,0 +1,19 @@
+@turf/buffer 7.4.0 — MIT — https://github.com/Turfjs/turf
+@turf/jsts 2.7.2 — (EDL-1.0 OR EPL-1.0) — {'type': 'git', 'url': 'git://github.com/turfjs/turf-jsts.git'}
+@turf/bbox 7.4.0 — MIT — https://github.com/Turfjs/turf
+@turf/meta 7.4.0 — MIT — https://github.com/Turfjs/turf
+@turf/helpers 7.4.0 — MIT — https://github.com/Turfjs/turf
+@turf/center 7.4.0 — MIT — https://github.com/Turfjs/turf
+@turf/projection 7.4.0 — MIT — https://github.com/Turfjs/turf
+@turf/clone 7.4.0 — MIT — https://github.com/Turfjs/turf
+d3-geo 2.0.2 — BSD-3-Clause — https://d3js.org/d3-geo/
+d3-array 2.12.1 — BSD-3-Clause — https://d3js.org/d3-array/
+internmap 1.0.1 — ISC — https://github.com/mbostock/internmap/
+polygon-clipping 0.15.7 — MIT — github:mfogel/polygon-clipping
+robust-predicates 3.0.3 — Unlicense — {'type': 'git', 'url': 'https://github.com/mourner/robust-predicates.git'}
+splaytree 3.2.4 — MIT — {'type': 'git', 'url': 'https://github.com/w8r/splay-tree.git'}
+tslib 2.9.1 — 0BSD — https://www.typescriptlang.org/
+jsts 2.7.1 — (EDL-1.0 OR EPL-1.0) — {'type': 'git', 'url': 'git://github.com/bjornharrtell/jsts.git'}
+
+The bundled geometry engine uses unmodified upstream algorithms.
+@turf/jsts and JSTS are distributed under the EDL-1.0 option.
