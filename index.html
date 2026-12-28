@@ -1157,7 +1157,7 @@ dialog.dp72{box-sizing:border-box;border:1px solid #42778e;border-radius:18px;pa
 <div id="bar77"><button type="button" data-go="coverage">Coverage</button><button type="button" data-go="finds">Finds</button><button type="button" data-go="tools">Menu</button></div>
 <button id="workBadge" type="button" aria-live="polite">Starting…</button>
 <dialog id="projectBusy" aria-label="Opening project" oncancel="event.preventDefault()">Opening project…</dialog>
-<button id="taskToggle" type="button" aria-controls="sheet" aria-expanded="false">Tools v2.0.18</button>
+<button id="taskToggle" type="button" aria-controls="sheet" aria-expanded="false">Tools v2.0.19</button>
 
 <!-- Existing utilities wired below are exposed through Tools. -->
 <nav class="primary-nav" id="primaryNav" hidden>
@@ -1170,7 +1170,7 @@ dialog.dp72{box-sizing:border-box;border:1px solid #42778e;border-radius:18px;pa
   <div class="analysis-nav-slot">
   <button class="pnav" data-domain="analysis"><span class="pn-ic">🧠</span><span class="pn-lb">Analysis</span></button>
     <div class="site-nav-slot">
-      <div id="versionBadge">v2.0.18</div>
+      <div id="versionBadge">v2.0.19</div>
       <button id="siteSwitch" class="site-switch" type="button" title="Switch area — both sites remain loaded and saved">⇄ Long Sutton</button>
     </div>
   </div>
@@ -1497,7 +1497,7 @@ const state = {
   navDomain:null     // position | land | finds | coverage | analysis (open sheet domain)
 };
 
-const APP_VERSION='2.0.18';
+const APP_VERSION='2.0.19';
 document.getElementById('taskToggle').textContent='Tools v'+APP_VERSION;
 try{ const vb=document.getElementById('versionBadge'); if(vb) vb.textContent='v'+APP_VERSION; }catch(e){}
 
@@ -1571,6 +1571,7 @@ function dpSize(x){
 const projectKey72=name=>'extra72/'+name, historyKey72=name=>'versions72/'+name;
 function split72(data){
   const {session72,...core}=data;
+  core.importCount19=session72?.prediction75?.geo18?.length||0;
   core.extraBytes=dpSize(session72);
   return {core,session72};
 }
@@ -1715,6 +1716,9 @@ function removeEmbedded72(){
 function applyExtras72(d){twReset();
 prior74=null;Object.assign(t74,defaults74,pick72({...defaults74,...d.session72?.terrain74},Object.keys(defaults74).join(' ')));detectingStudy.others=[];
   const x=d.session72;if(!x)return;if(x.prediction75)lab75=structuredClone(x.prediction75);
+  const imported=lab75.geo18||[];
+  if(!lab75.visibility19&&imported.length&&imported.every(z=>z.hidden))imported.forEach(z=>z.hidden=false);
+  lab75.visibility19=true;
   const s=detectingStudy,g=relief.grid;
   const taken=new Set(Object.keys(LS.get(GRID_KEY)||{}));
   dp72.grids=x.grids.map(g=>{
@@ -1744,7 +1748,7 @@ prior74=null;Object.assign(t74,defaults74,pick72({...defaults74,...d.session72?.
   }
   renderStudyOverlays();
   Object.assign(fieldAI,{shots:x.ai.shots||{},notes:x.ai.notes||'',packet:x.ai.packet||null,open:!!x.ai.packet});
-  aiWorkspace.step=x.ai.step||1;
+  aiWorkspace.step=imported.length||lab75.reports19?.length?4:(x.ai.step||1);
   for(const o of x.overlays){
     const existing=geoOverlays.items.find(i=>i.id===o.id&&i.blob.size===o.blob.size&&i.name===o.name&&JSON.stringify(i.corners)===JSON.stringify(o.corners));
     if(existing){existing.visible=o.visible;existing.opacity=o.opacity;continue;}
@@ -1769,7 +1773,7 @@ function summary72(d){
     ['Field relief',d.fieldRelief?d.fieldRelief.w+' × '+d.fieldRelief.h+' · '+d.fieldRelief.mode:'None'],
     ['Routes',(x.routes?.routes.length||0)+' main · '+(x.routes?.coinRoutes?.length||0)+' coin variations'],
     ['Viewshed',x.study?.view?x.study.radius+' m · '+(x.study.result?.sites?.length||0)+' priorities':'None'],
-    ['AI', (x.ai?.packet?'Evidence ready · ':'')+(d.openZones?.length||0)+' targets · '+(d.aiHistory?.length||0)+' past reviews'],
+    ['AI', (x.ai?.packet?'Evidence ready · ':'')+((d.openZones?.length||0)+(d.analysisAi?.length||0))+' targets · '+(x.prediction75?.geo18?.length||0)+' imported areas · '+(d.aiHistory?.length||0)+' past reviews'],
     ['Active grid',grid?(grid.name||'Unnamed')+' · '+grid.coveredIdx.length+'/'+grid.cellCount+' cells · pass '+grid.passNo:'None'],
     ['Additional fields',x.grids?.length||0],['Hotspots',(d.hotspot?.polys?.length||0)+' clusters · '+(x.spots?.length||0)+' saved corridors'],
     ['Embedded maps',x.overlays?.map(o=>o.name).join(', ')||'None']
@@ -5299,7 +5303,7 @@ function reviewPanel79(r){
  for(const h of list)action72(d,'Features · '+title75(h),()=>{display79(h);featurePanel79(h)});
 }
 
-function fresh75(){return {history:[],cohort:'all',weight:15,line:'',hours:0}}
+function fresh75(){return {visibility19:true,history:[],cohort:'all',weight:15,line:'',hours:0}}
 let lab75=fresh75(),mapped75=null;
 function inside75(p,z){const [outer,...holes]=z.geometry.coordinates;return pointInRing(p,outer)&&!holes.some(h=>pointInRing(p,h))}
 function groups75(r){
@@ -5319,10 +5323,13 @@ function save75(method,r,zones,extra={}){
 }
 function validate75(l){
  if(!l)return;validate79(l);
+ if(l.reports19!==undefined){
+  requireData(Array.isArray(l.reports19)&&l.reports19.every(h=>typeof h?.id==='string'&&['source','summary','name','saved'].every(k=>typeof h[k]==='string')),'Invalid analysis reports');
+ }
  if(l.geo18!==undefined){
   requireData(Array.isArray(l.geo18)&&l.geo18.length<=500,'Invalid imported areas');
   for(const z of l.geo18){
-   requireData(validPolyFeature(z)&&['label','priority','reason'].every(k=>typeof z[k]==='string')&&typeof z.hidden==='boolean','Invalid imported target');
+   requireData((!z.group19||l.reports19?.some(h=>h.id===z.group19))&&validPolyFeature(z)&&['label','priority','reason'].every(k=>typeof z[k]==='string')&&typeof z.hidden==='boolean','Invalid imported target');
    validateArea18(z.geometry.coordinates);
   }
  }
@@ -5459,7 +5466,7 @@ function paint75(){
  for(const coordinates of a.junctions||[])add({type:'Point',coordinates},'#fff382');
  }
  add79(add);
- for(const z of lab75.geo18||[])if(!z.hidden)add(z.geometry,'#00dbbc');
+ for(const z of lab75.geo18||[])if(!clearImports19&&!z.hidden)add(z.geometry,'#00dbbc');
  const data={type:'FeatureCollection',features};
  if(m.getSource('validation75'))m.getSource('validation75').setData(data);
  else if(features.length){
@@ -5611,6 +5618,7 @@ function grid18(z){
  validateGrid(data);return data;
 }
 function zoom18(zones){
+ clearImports19=false;
  for(const z of zones)z.hidden=false;
  note72();paint75();document.getElementById('portable72')?.close();closeSheet();
  state.map.fitBounds(perimeterBounds(zones.flatMap(z=>z.geometry.coordinates[0])),{padding:55,maxZoom:21});
@@ -5639,10 +5647,11 @@ function areas18(preview=null){
    requireData(seen.size<=500,'Keep up to 500 imported areas per project.');
    lab75.geo18=[...seen.values()];
    const count=lab75.geo18.length-list.length;
+   clearImports19=false;aiWorkspace.step=4;
+   for(const z of focus)z.hidden=false;
    note72();paint75();buildSheet();areas18();
    setStatus('ready',count+' added · '+(items.length-count)+' existing or repeated outlines');
-   for(const z of focus)z.hidden=false;
-   paint75();
+
   },true);
   const update=()=>{add.textContent='Add selected ('+chosen.size+')';add.disabled=!chosen.size};
   action72(top,'Select all',()=>{boxes.forEach(b=>b.checked=true);rows.forEach(z=>chosen.add(z));update()});
@@ -5662,7 +5671,7 @@ function areas18(preview=null){
   if(z.reason)el72(details72(card,'Description'),'p',z.reason).style.whiteSpace='pre-wrap';
   const bar=el72(card,'div',null,'actions18');
   action72(bar,'Zoom',()=>zoom18([z]),true);
-  const toggle=action72(bar,z.hidden?'Show':'Hide',()=>{z.hidden=!z.hidden;toggle.textContent=z.hidden?'Show':'Hide';note72();paint75()});
+  const toggle=action72(bar,z.hidden||clearImports19?'Show':'Hide',()=>{if(clearImports19){clearImports19=false;rows.forEach(q=>q.hidden=true)}z.hidden=!z.hidden;toggle.textContent=z.hidden?'Show':'Hide';note72();paint75()});
   if(z.geometry.coordinates.length===1){
    action72(bar,'Hotspot',()=>hotspot75(z));
    action72(bar,'Open in Grid',async()=>{
@@ -5675,7 +5684,9 @@ function areas18(preview=null){
   }else el72(card,'p','Inner boundary retained. Hotspot and Grid require a single outline.');
   action72(bar,'Remove',()=>{
    if(!confirm('Remove this imported outline?'))return;
-   lab75.geo18=rows.filter(q=>q!==z);note72();paint75();buildSheet();
+   lab75.geo18=rows.filter(q=>q!==z);
+   if(z.group19&&!lab75.geo18.some(q=>q.group19===z.group19))lab75.reports19=lab75.reports19.filter(h=>h.id!==z.group19);
+   note72();paint75();buildSheet();
    if(lab75.geo18.length)areas18();else d.close();
   });
  }
@@ -5695,9 +5706,153 @@ function import18(controls,busy){
  };
 }
 
+// Keep portable reports independent of the pending evidence packet and study perimeter.
+const reportPrefix19='analysis19/';
+function reportZones19(zones){
+ return zones.map(({label,priority,reason,geometry},i)=>({label:String(label||'Target '+(i+1)),priority:String(priority??''),reason:String(reason??''),geometry:{type:'Polygon',coordinates:geometry.coordinates.map(r=>{
+  const p=r.map(q=>q.slice(0,2));if(String(p[0])!==String(p.at(-1)))p.push(p[0].slice());return p;
+ })}}));
+}
+function validateReport19(doc){
+ const str=(s,n)=>typeof s==='string'&&s.length<=n;
+ requireData(doc?.format==='DetectorPro AI Analysis'&&doc.version===1&&doc.crs==='WGS84'&&str(doc.name,180)&&doc.name.trim()&&str(doc.summary,100000)&&str(doc.source,250)&&str(doc.saved,50)&&Number.isFinite(Date.parse(doc.saved))&&Array.isArray(doc.zones)&&doc.zones.length<=500&&(doc.zones.length||doc.summary.trim()),'Choose a DetectorPro .dpai file. For a GeoJSON file use Import GeoJSON. For a ChatGPT reply use Import AI JSON.');
+ for(const z of doc.zones){
+  requireData(str(z?.label,3000)&&str(z.priority,100)&&str(z.reason,50000)&&z.geometry?.type==='Polygon','Invalid analysis target.');
+  validateArea18(z.geometry.coordinates);
+ }
+ requireData(new Blob([JSON.stringify(doc)]).size<=10485760,'Analysis exceeds 10 MB.');
+ return doc;
+}
+function sets19(){
+ const a=state.analysis,sets=[];
+ const add=(title,source,summary,zones,group)=>{if(zones.length||summary)sets.push({title,source,summary:summary||'',zones,group})};
+ if(a.openReview||a.openZones.length)add('Current OpenAI review',a.openReview?.studyId||'OpenAI',a.openReview?.summary,a.openZones);
+ for(const h of lab75.reports19||[])add(h.name,h.source,h.summary,(lab75.geo18||[]).filter(z=>z.group19===h.id),h.id);
+ add('Imported GeoJSON','GeoJSON','',(lab75.geo18||[]).filter(z=>!z.group19),'geo');
+ add('Classic AI targets','Classic AI','',a.ai);
+ for(const h of [...(a.aiHistory||[])].reverse())if(h.zones?.length)add('Earlier review · '+h.studyId,h.studyId||'Earlier review',h.summary,h.zones);
+ return sets;
+}
+function download19(doc){
+ validateReport19(doc);
+ reliefDownload(JSON.stringify(doc), (doc.name.replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,80)||'Analysis')+'.dpai','application/octet-stream');
+}
+function savePanel19(){
+ const sets=sets19(),box=panel72('Save AI Analysis');
+ if(!sets.length){el72(box,'p','Load a review or import GeoJSON first.');return}
+ const pick=el72(el72(box,'label','Analysis to save'),'select');
+ sets.forEach((s,i)=>pick.add(new Option(s.title+' · '+s.zones.length+' areas',i)));
+ const name=el72(el72(box,'label','Analysis name'),'input');name.maxLength=180;name.id='analysisName19';
+ name.style.cssText=pick.style.cssText='display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px';
+ const desc=el72(box,'p');
+ pick.onchange=()=>{
+  const s=sets[pick.value];
+  name.value=(s.group&&s.group!=='geo'?s.title:(state.activeProjectName||s.title)+' '+new Date().toISOString().slice(0,10)).slice(0,180);
+  desc.textContent=(s.summary?'Includes the written summary. ':'No summary was supplied. ')+'Includes all target outlines, even hidden ones, with coordinates, priorities and available descriptions. No map tiles, evidence images, grid or placemark layer. Check the text and locations before sharing.';
+ };pick.onchange();
+ function snapshot(){
+  const s=sets[pick.value];requireData(name.value.trim(),'Enter a name.');
+  return validateReport19({format:'DetectorPro AI Analysis',version:1,crs:'WGS84',name:name.value.trim(),source:s.source,summary:s.summary,saved:new Date().toISOString(),zones:reportZones19(s.zones)});
+ }
+ action72(box,'Save on this device',async()=>{
+  const doc=snapshot(),key=reportPrefix19+doc.name;
+  if(await recoveryStore(key)&&!confirm('Replace the saved analysis “'+doc.name+'”?'))return;
+  await recoveryStore(key,doc);
+  desc.textContent='Saved on this device. Use Load AI Analysis to reopen it or download a copy below for your phone.';
+  setStatus('ready','Analysis saved · '+doc.name);
+ },true);
+ action72(box,'Download for another device (.dpai)',()=>download19(snapshot()));
+}
+function openReport19(doc){
+ validateReport19(doc);
+ requireData(!work.loading,'Wait for the current project to finish loading.');
+ const zones=reportZones19(doc.zones),list=lab75.geo18||[],reports=lab75.reports19||[];
+ const key=JSON.stringify(zones);
+ // Reopening a saved copy of the current review should not double the zone count.
+ const native=state.analysis;
+ if(native.openReview?.studyId===doc.source&&native.openReview.summary===doc.summary&&JSON.stringify(reportZones19(native.openZones))===key){
+  native.hideOpen=false;state.clearMapTargetHidden=false;renderAnalysisPolygons();
+  document.querySelector('#portable72')?.close();aiWorkspace.step=4;openTask('aiWorkspace');
+  if(zones.length)state.map.fitBounds(perimeterBounds(zones.flatMap(z=>z.geometry.coordinates[0])),{padding:55,maxZoom:19});
+  return;
+ }
+ const same=h=>h.source===doc.source&&h.summary===doc.summary&&JSON.stringify(reportZones19(list.filter(z=>z.group19===h.id)))===key;
+ let h=reports.find(same);
+ if(!h){
+  const available=new Map(list.filter(z=>!z.group19).map(z=>[JSON.stringify(reportZones19([z])[0]),z]));
+  const reuse=new Set(zones.map(z=>available.get(JSON.stringify(z))).filter(Boolean));
+  requireData(list.length-reuse.size+zones.length<=500,'This project would exceed 500 imported areas. Save your work and open a smaller project.');
+  h={id:crypto.randomUUID?.()||Date.now()+'-'+Math.random(),name:doc.name,source:doc.source,summary:doc.summary,saved:doc.saved};
+  lab75.reports19=[h,...reports];
+  lab75.geo18=[...zones.map(z=>({...z,group19:h.id,hidden:false})),...list.filter(z=>!reuse.has(z))];
+ }
+ const selected=lab75.geo18.filter(z=>z.group19===h.id);
+ selected.forEach(z=>z.hidden=false);
+ clearImports19=false;
+ note72();paint75();aiWorkspace.step=4;
+ document.querySelector('#portable72')?.close();
+ if(selected.length)state.map.fitBounds(perimeterBounds(selected.flatMap(z=>z.geometry.coordinates[0])),{padding:55,maxZoom:19});
+ openTask('aiWorkspace');
+ setStatus('ready','Loaded '+h.name+' · '+selected.length+' areas');
+}
+async function loadPanel19(){
+ const box=panel72('Load AI Analysis'),project=lab75;
+ const input=el72(box,'input');input.type='file';input.id='analysisFile19';input.accept='.dpai,.json,application/json,application/octet-stream';input.hidden=true;
+ action72(box,'Open analysis file (.dpai)',()=>input.click(),true);
+ input.onchange=async()=>{
+  const f=input.files[0];input.value='';if(!f)return;
+  try{
+   requireData(f.size<=10485760,'Select an analysis file up to 10 MB.');
+   const doc=JSON.parse(await f.text());
+   requireData(project===lab75&&box.open,'Reopen Load AI Analysis in the current project.');
+   openReport19(doc);
+  }catch(e){alert(e instanceof SyntaxError?'Unreadable analysis file.':e.message)}
+ };
+ el72(box,'p','Open a .dpai file without the original project. Use Save AI Analysis to keep a local copy.');
+ el72(box,'h4','Saved on this device');
+ const db=await projectDb();
+ const saved=await new Promise((resolve,reject)=>{
+  const r=db.transaction('meta').objectStore('meta').getAll(IDBKeyRange.bound(reportPrefix19,'analysis190',false,true));
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+ });
+ if(!saved.length)el72(box,'p','No saved analyses yet.');
+ for(const doc of saved.sort((a,b)=>b.saved.localeCompare(a.saved))){
+  const item=details72(box,doc.name+' · '+doc.zones.length+' areas');
+  el72(item,'p',new Date(doc.saved).toLocaleString('en-GB')+' · '+doc.source);
+  action72(item,'Open analysis',()=>openReport19(doc),true);
+  action72(item,'Download .dpai',()=>download19(doc));
+  action72(item,'Delete saved copy',async()=>{
+   if(!confirm('Delete “'+doc.name+'” from this device? Areas already loaded in the project will stay.'))return;
+   await db72((p,m)=>m.delete(reportPrefix19+doc.name));item.remove();
+  });
+ }
+}
+let clearImports19=false;
+function results19(body){
+ const imported=sets19().filter(s=>s.group);
+ if(!imported.length)return false;
+ el72(body,'h3','Imported analyses');
+ for(const s of imported){
+  el72(body,'h4',s.title+' · '+s.zones.length+' areas');
+  reliefInfo(body,s.summary||'Only the supplied target details are available. A .dpai file can also carry the original summary.').style.whiteSpace='pre-line';
+  if(s.zones.length)action72(body,'Show all on map',()=>zoom18(s.zones),true);
+  for(const [i,z] of s.zones.entries()){
+   const card=details72(body,(i+1)+'. '+z.label+(z.priority?' · '+z.priority:'')+(z.hidden||clearImports19?' · hidden':''));
+   card.className='ai-evidence';
+   el72(card,'p',z.reason||'No description supplied.').style.whiteSpace='pre-line';
+   action72(card,'Show on map',()=>zoom18([z]));
+   if(z.geometry.coordinates.length===1)action72(card,'Create hotspot',()=>hotspot75(z));
+  }
+ }
+ if(lab75.geo18?.length)action72(body,'Manage areas and grids',()=>areas18());
+ return true;
+}
+
 function import75(body,busy){
  const file=el72(body,'input');file.id='reply75';file.hidden=true;file.accept='.json,application/json';file.type='file';
  const controls=el72(body,'div',null,'ie-actions');
+ action72(controls,'Save AI Analysis',savePanel19,true).disabled=busy;
+ action72(controls,'Load AI Analysis',loadPanel19,true).disabled=busy;
  action72(controls,'Import AI JSON',()=>file.click(),true).disabled=busy;
  import18(controls,busy);
  action72(controls,'Prediction testing',labPanel75).disabled=busy;
@@ -5852,7 +6007,9 @@ function buildAIWorkspace(body){
     reliefInfo(body,'Classic tools use their own settings and the full find set. Use Prediction testing for independent cohorts.');
   }else{
     const a=state.analysis;
-    if(!a.openReview){note('No OpenAI review has been imported yet.');return;}
+    const hasImports=results19(body);
+    if(!a.openReview){if(!hasImports)note('Open a saved analysis, import GeoJSON or load an AI reply to see results.');return;}
+    if(hasImports)el72(body,'h3','Current OpenAI review');
     note(a.openReview.summary);
     const reviewed=lab75.history.find(h=>h.studyId===a.openReview.studyId);
     if(reviewed?.features79?.length)action72(body,'Inspect '+reviewed.features79.length+' historical features',()=>{display79(reviewed);featurePanel79(reviewed)},true);
@@ -7308,7 +7465,7 @@ function serialiseProject(light=false){
 }
 
 // Wipe everything currently on the map (used before a load — clean replace).
-function wipeSessionForLoad(){lab75=fresh75();mapped75=null;paint75();
+function wipeSessionForLoad(){clearImports19=false;lab75=fresh75();mapped75=null;paint75();
   cancelFix();stopGps();syncMapGps();resetGrid();
   if(state.tapMode)toggleTap();
   removeEmbedded72();
@@ -7353,7 +7510,7 @@ function wipeSessionForLoad(){lab75=fresh75();mapped75=null;paint75();
 }
 
 // Restore a serialised project into the live app (clean replace).
-// Reliability 2.0.18. Project and Coverage have separate explicit saves.
+// Reliability 2.0.19. Project and Coverage have separate explicit saves.
 // Recovery lives in the existing IndexedDB meta store, outside named projects.
 const work={ready:false,loading:false,project:'',grid:'',last:'',timer:0,pending:0,warning:'',fix:null,epoch:0};
 function workWarning(message){
@@ -7518,7 +7675,7 @@ async function loadProjectData(d,opts={}){
     work.warning='';
     saveMarkers();saveDrawings();saveKml();
     if(shouldRemember('rememberFixes'))LS.set('dp_session_fixes',{counter:state.preciseCount,fixes:state.preciseMarkers.map(p=>({lat:p.lat,lon:p.lng,acc:p.acc,n:p.n,id:p.id,stats:p.stats}))});
-    setStatus('ready',opts.recovery?'Recovery opened. Save the project.':'Project loaded · '+state.kml.placemarks.length+' placemarks');
+    setStatus('ready',opts.recovery?'Recovery opened. Save the project.':'Project loaded · '+state.kml.placemarks.length+' placemarks · '+(lab75.geo18?.length||0)+' imported areas');
     return true;
   }catch(e){
     if(old)try{
@@ -7607,7 +7764,7 @@ function applyProjectData(d,opts,decoded){
   applyExtras72(d);persist();
   buildSheet();
   updateSiteSwitch();
-  setStatus('ready','Project loaded · '+state.kml.placemarks.length+' placemarks');
+  setStatus('ready','Project loaded · '+state.kml.placemarks.length+' placemarks · '+(lab75.geo18?.length||0)+' imported areas');
 }
 
 const LAST_PROJ_KEY='dp_last_project';
@@ -7890,12 +8047,19 @@ async function buildSavedProjectList(body,placemarksOnly=false){
     const saved=project?.saved?new Date(project.saved).toLocaleDateString():'';
     const points=project?.kml?.placemarks;
     const dots=Array.isArray(points)?points.length:0;
-    const fixes=project?.fixes?.length||0,zones=(project?.analysisAlgo?.length||project?.analysis?.length||0)+(project?.analysisAi?.length||0)+(project?.openZones?.length||0);
+    const fixes=project?.fixes?.length||0,zones=(project?.analysisAlgo?.length||project?.analysis?.length||0)+(project?.analysisAi?.length||0)+(project?.openZones?.length||0)+(project.importCount19||0);
     const row=document.createElement('div');row.className='proj-row';
     const description=document.createElement('span');description.className='proj-name';
     const title=document.createElement('b');title.textContent=name;
     const metadata=document.createElement('small');metadata.textContent=
-      [saved,dots+' dots',fixes+' fixes',zones+' zones',projectSize(projectBytes(project)+(project.extraBytes||0))].filter(Boolean).join(' · ');
+      [saved,dots+' dots',fixes+' fixes',zones+(zones===1?' zone':' zones'),projectSize(projectBytes(project)+(project.extraBytes||0))].filter(Boolean).join(' · ');
+    if(project.importCount19==null&&project.extraBytes){
+      // Older project headers omitted the imported areas. Read the separate record without changing it.
+      recoveryStore(projectKey72(name)).then(x=>{
+       const count=x?.prediction75?.geo18?.length||0;
+       if(count)metadata.textContent=metadata.textContent.replace(zones+(zones===1?' zone':' zones'),(zones+count)+(zones+count===1?' zone':' zones'));
+      }).catch(()=>{metadata.textContent+=' · imported count unavailable'});
+    }
     description.append(title,metadata);row.appendChild(description);
     const load=document.createElement('button');load.type='button';load.className='proj-load';
     load.textContent=placemarksOnly?'Load placemarks':'Load';
@@ -7953,7 +8117,7 @@ function buildImportPane(body){
   buildSavedProjectList(body);
 
   const pnote=document.createElement('div'); pnote.className='ie-note';
-  pnote.textContent='Save project keeps the current grid, routes, relief, study and visible overlays on this device. Export FULL Project creates a .dpproject file. Use Import FULL Project on the other device. Legacy JSON excludes these extended results and grids.';
+  pnote.textContent='Save project keeps the current grid, routes, relief, study and imported areas on this device. Reopen them in AI Analysis → Results. Legacy JSON omits imported targets. Export FULL Project creates a .dpproject file. Use Import FULL Project on the other device. Legacy JSON excludes these extended results and grids.';
   body.appendChild(pnote);
 
   d=document.createElement('div'); d.className='pane-title'; d.textContent='IMPORT / EXPORT'; body.appendChild(d);
@@ -8566,7 +8730,7 @@ function clearToPlacemarks(){
   attempt(()=>{movementStopPicking();movementReview.job++;movementReview.running=false;movementCloseRouteMenu();dryHotspotHide();movementReview.endpoints=[];renderMovementReview();movementEndpointMarkers();});
   attempt(()=>{state.hotspot.on=false;clearHotspotRender(true);hideHotspotBadge();});
   attempt(()=>{setParishPickMode(false);highlightParish(null);});
-  state.clearMapGridHidden=true;state.clearMapDrawHidden=true;state.clearMapTargetHidden=true;attempt(()=>{if(typeof paint75==='function'){mapped75=null;lab75.display79=null;for(const z of lab75.geo18||[])z.hidden=true;paint75();}});
+  state.clearMapGridHidden=true;state.clearMapDrawHidden=true;state.clearMapTargetHidden=true;attempt(()=>{if(typeof paint75==='function'){mapped75=null;lab75.display79=null;clearImports19=true;paint75();}});
   for(const fn of [renderGrid,redrawDrawStrokes,renderAnalysisPolygons,renderAnalysisPerim,reliefVisibility])attempt(fn);
   attempt(clearAllLayers);
   attempt(()=>{if(state.t3d.on)set3D(false);});
@@ -11302,7 +11466,7 @@ function routeOptions74(body,result){
  }
 }
 function describe74(r){const a=r.scenario;return 'Ground '+a.season+' · drainage '+a.drain+' · water level '+(a.level==null?'off':a.level+' m AOD')+' · '+(r.worker?'background worker':'local calculation')}
-// Dry Crossings 2.0.18. Full catchment raster in, sampled field evidence out.
+// Dry Crossings 2.0.19. Full catchment raster in, sampled field evidence out.
 function hydroSurface(src,target){
  const spacing=reliefGroundSpacing(src),native=Math.max(spacing.east,spacing.north);
  const n=target.w*target.h,wet=new Float32Array(n),channel=new Float32Array(n),edge=new Uint8Array(n),flat=new Uint8Array(n),count=new Uint8Array(n);
@@ -16177,7 +16341,7 @@ function goBuildContents(pane){
 
 
 <script id="dp-partners-script">
-/* DetectorPro Partners v2.0.18 -- opt-in foreground tracking. */
+/* DetectorPro Partners v2.0.19 -- opt-in foreground tracking. */
 (function(){
 'use strict';
 const cfgKey='dp_partner_firebase_v1', codeRE=/^[a-f0-9]{32}$/, sdk='https://www.gstatic.com/firebasejs/10.14.1/firebase-';

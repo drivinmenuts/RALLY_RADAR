@@ -1,11 +1,11 @@
-const core=["index.html", "dp76/maplibre-gl.css", "dp76/maplibre-gl.js", "dp76/pmtiles.js", "dp76/index.js"],base=self.registration.scope,prefix='dp-shell:'+base+':',name=prefix+'2.0.18';
+const core=["index.html", "dp76/maplibre-gl.css", "dp76/maplibre-gl.js", "dp76/pmtiles.js", "dp76/index.js"],base=self.registration.scope,prefix='dp-shell:'+base+':',name=prefix+'2.0.19';
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const store=await caches.open(name);
  await Promise.all(core.map(async path=>{
  const url=new URL(path,base).href;
  let r=await fetch(url,{cache:'force-cache'});
- if(path==='index.html'&&!(await r.clone().text()).includes("const APP_VERSION='2.0.18'"))r=await fetch(url,{cache:'reload'});
- if(!r.ok||r.redirected||path==='index.html'&&!(await r.clone().text()).includes("const APP_VERSION='2.0.18'"))throw Error('Incomplete website update');
+ if(path==='index.html'&&!(await r.clone().text()).includes("const APP_VERSION='2.0.19'"))r=await fetch(url,{cache:'reload'});
+ if(!r.ok||r.redirected||path==='index.html'&&!(await r.clone().text()).includes("const APP_VERSION='2.0.19'"))throw Error('Incomplete website update');
  await store.put(url,r);
  }));
  await self.skipWaiting();
